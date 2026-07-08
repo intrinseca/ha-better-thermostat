@@ -289,23 +289,53 @@ class BetterThermostatEntity(ClimateEntity, RestoreEntity):
             discover_heat_cool = len(heat_cool) == 0
 
             if discover_heating or discover_cooling or discover_heat_cool:
+                # First, collect all climate entities in the area and their support flags
+                area_climates = []
                 for ent in area_entities:
                     if ent.domain == "climate" and ent.entity_id != self.entity_id:
                         state = self.hass.states.get(ent.entity_id)
                         if state:
                             hvac_modes = state.attributes.get("hvac_modes", [])
-                            has_heat = "heat" in hvac_modes
-                            has_cool = "cool" in hvac_modes
+                            area_climates.append(
+                                {
+                                    "entity_id": ent.entity_id,
+                                    "has_heat": "heat" in hvac_modes,
+                                    "has_cool": "cool" in hvac_modes,
+                                }
+                            )
 
-                            if has_heat and has_cool and discover_heat_cool:
-                                if ent.entity_id not in heat_cool:
-                                    heat_cool.append(ent.entity_id)
-                            elif has_heat and discover_heating:
-                                if ent.entity_id not in heating:
-                                    heating.append(ent.entity_id)
-                            elif has_cool and discover_cooling:
-                                if ent.entity_id not in cooling:
-                                    cooling.append(ent.entity_id)
+                # Check if there is a dedicated heater or cooler configured or in the area
+                has_dedicated_heater = len(heating) > 0 or any(
+                    c["has_heat"] and not c["has_cool"] for c in area_climates
+                )
+                has_dedicated_cooler = len(cooling) > 0 or any(
+                    c["has_cool"] and not c["has_heat"] for c in area_climates
+                )
+
+                for c in area_climates:
+                    ent_id = c["entity_id"]
+                    # Skip if already explicitly configured or resolved
+                    if ent_id in heating or ent_id in cooling or ent_id in heat_cool:
+                        continue
+
+                    if c["has_heat"] and c["has_cool"]:
+                        if has_dedicated_heater and discover_cooling:
+                            # We have a dedicated heater, so this dual device is treated as cooling only
+                            if ent_id not in cooling:
+                                cooling.append(ent_id)
+                        elif has_dedicated_cooler and discover_heating:
+                            # We have a dedicated cooler, so this dual device is treated as heating only
+                            if ent_id not in heating:
+                                heating.append(ent_id)
+                        elif discover_heat_cool:
+                            if ent_id not in heat_cool:
+                                heat_cool.append(ent_id)
+                    elif c["has_heat"] and discover_heating:
+                        if ent_id not in heating:
+                            heating.append(ent_id)
+                    elif c["has_cool"] and discover_cooling:
+                        if ent_id not in cooling:
+                            cooling.append(ent_id)
 
             # Resolve windows if not explicitly specified
             if len(windows) == 0:

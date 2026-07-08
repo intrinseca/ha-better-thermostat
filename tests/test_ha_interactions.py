@@ -201,3 +201,95 @@ async def test_explicit_entities_and_fallback_discovery(hass: HomeAssistant) -> 
     assert state.attributes.get("temp_sensor") == "sensor.bedroom_temp"
     assert "climate.bedroom_heater" in state.attributes.get("heating_thermostats")
     assert "binary_sensor.bedroom_door" in state.attributes.get("windows")
+
+
+async def test_auto_discovery_dual_device_partitioning(hass: HomeAssistant) -> None:
+    """Test that a dual-mode device (A/C) in the same area as a dedicated heater is classified as cooling only."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Partitioning Thermostat",
+        data={
+            "name": "Partitioning Thermostat",
+            CONF_AREA: "living_room",
+            CONF_HYSTERESIS: 0.5,
+        },
+    )
+    entry.add_to_hass(hass)
+
+    area_reg = ar.async_get(hass)
+    area = area_reg.async_get_or_create("living_room")
+
+    device_reg = dr.async_get(hass)
+    device = device_reg.async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={("mock", "living_room_device")},
+    )
+    device_reg.async_update_device(device.id, area_id=area.id)
+
+    entity_reg = er.async_get(hass)
+
+    # Temperature sensor
+    entity_reg.async_get_or_create(
+        domain="sensor",
+        platform="mock",
+        unique_id="living_room_temp_id",
+        device_id=device.id,
+        suggested_object_id="living_room_temp",
+    )
+    # Dedicated heater (supports heat only)
+    entity_reg.async_get_or_create(
+        domain="climate",
+        platform="mock",
+        unique_id="living_room_heater_id",
+        device_id=device.id,
+        suggested_object_id="living_room_heater",
+    )
+    # Dual-mode A/C (supports heat and cool)
+    entity_reg.async_get_or_create(
+        domain="climate",
+        platform="mock",
+        unique_id="living_room_ac_id",
+        device_id=device.id,
+        suggested_object_id="living_room_ac",
+    )
+
+    hass.states.async_set(
+        "sensor.living_room_temp",
+        "20.0",
+        {"device_class": "temperature", "unit_of_measurement": "°C"},
+    )
+    hass.states.async_set(
+        "climate.living_room_heater",
+        "off",
+        {
+            "hvac_modes": ["off", "heat"],
+            "temperature": 20.0,
+            "current_temperature": 20.0,
+        },
+    )
+    hass.states.async_set(
+        "climate.living_room_ac",
+        "off",
+        {
+            "hvac_modes": ["off", "heat", "cool"],
+            "temperature": 20.0,
+            "current_temperature": 20.0,
+        },
+    )
+
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    v_thermostat = "climate.partitioning_thermostat"
+    state = hass.states.get(v_thermostat)
+    assert state is not None
+
+    # Heater should be resolved in heating, AC in cooling (since we have a dedicated heater)
+    heating_list = state.attributes.get("heating_thermostats")
+    cooling_list = state.attributes.get("cooling_thermostats")
+    heat_cool_list = state.attributes.get("heat_cool_thermostats")
+
+    assert "climate.living_room_heater" in heating_list
+    assert "climate.living_room_ac" in cooling_list
+    assert "climate.living_room_ac" not in heat_cool_list
+    assert len(heat_cool_list) == 0
