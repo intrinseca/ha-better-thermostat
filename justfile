@@ -29,6 +29,17 @@ check-config:
 hassfest:
     docker run --rm -v "$(pwd)":/github/workspace -v /github/workspace/.venv ghcr.io/home-assistant/hassfest:latest
 
+# Validate repository metadata using HACS validation action (requires GITHUB_TOKEN env var)
+hacs-validate:
+    docker run --rm \
+      -v "$(pwd)":/github/workspace \
+      -e GITHUB_WORKSPACE=/github/workspace \
+      -e GITHUB_REPOSITORY="intrinseca/ha-better-thermostat" \
+      -e INPUT_CATEGORY="integration" \
+      -e GITHUB_TOKEN="${GITHUB_TOKEN}" \
+      -e INPUT_GITHUB_TOKEN="${GITHUB_TOKEN}" \
+      ghcr.io/hacs/action:main
+
 # Format code with Ruff
 format:
     uv run ruff check --fix custom_components/ tests/
