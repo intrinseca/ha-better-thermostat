@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # Update Docker base images weekly
+  # Update Docker base images weekly with a 7-day cooldown
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
@@ -8,9 +8,11 @@ updates:
       day: "sunday"
       time: "00:00"
       timezone: "UTC"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
 
-  # Update Python dependencies weekly (handles pyproject.toml / uv.lock via pip ecosystem)
+  # Update Python dependencies weekly with a 7-day cooldown
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
@@ -18,9 +20,11 @@ updates:
       day: "sunday"
       time: "00:00"
       timezone: "UTC"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
 
-  # Update GitHub Actions workflow dependencies weekly
+  # Update GitHub Actions workflow dependencies weekly with a 7-day cooldown
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -28,4 +32,6 @@ updates:
       day: "sunday"
       time: "00:00"
       timezone: "UTC"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
