@@ -17,11 +17,9 @@ test:
     uv run pytest
 
 # Lint and check formatting with Ruff, and validate Home Assistant configuration
-lint:
+lint: check-config hassfest
     uv run ruff check custom_components/ tests/
     uv run ruff format --check custom_components/ tests/
-    just check-config
-    just hassfest
 
 # Run Home Assistant configuration check inside the container
 check-config:
