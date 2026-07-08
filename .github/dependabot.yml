@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # Update Docker base images weekly with a 7-day cooldown
+  # Update Docker base images weekly with a 7-day cooldown (grouped into 1 PR)
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
@@ -11,8 +11,12 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
+    groups:
+      docker-dependencies:
+        patterns:
+          - "*"
 
-  # Update Python dependencies weekly with a 7-day cooldown
+  # Update Python dependencies weekly with a 7-day cooldown (grouped into 1 PR)
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
@@ -23,8 +27,12 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
+    groups:
+      pip-dependencies:
+        patterns:
+          - "*"
 
-  # Update GitHub Actions workflow dependencies weekly with a 7-day cooldown
+  # Update GitHub Actions workflow dependencies weekly with a 7-day cooldown (grouped into 1 PR)
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -35,3 +43,7 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
+    groups:
+      github-actions-dependencies:
+        patterns:
+          - "*"
