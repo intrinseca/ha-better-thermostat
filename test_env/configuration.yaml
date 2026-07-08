@@ -1,4 +1,7 @@
 # Home Assistant core configuration
+homeassistant:
+  country: GB
+
 default_config:
 
 # Configure logging
