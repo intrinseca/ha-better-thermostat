@@ -21,10 +21,15 @@ lint:
     uv run ruff check custom_components/ tests/
     uv run ruff format --check custom_components/ tests/
     just check-config
+    just hassfest
 
 # Run Home Assistant configuration check inside the container
 check-config:
     docker compose run --rm homeassistant hass -c /config --script check_config
+
+# Validate integration metadata using Home Assistant's Hassfest linter
+hassfest:
+    docker run --rm -v "$(pwd)":/github/workspace -v /github/workspace/.venv ghcr.io/home-assistant/hassfest:latest
 
 # Format code with Ruff
 format:

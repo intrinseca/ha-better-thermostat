@@ -5,6 +5,6 @@
   "config_flow": true,
   "documentation": "https://github.com/intrinseca/ha-better-thermostat",
   "iot_class": "local_push",
-  "version": "1.0.0",
-  "requirements": []
+  "requirements": [],
+  "version": "1.0.0"
 }
