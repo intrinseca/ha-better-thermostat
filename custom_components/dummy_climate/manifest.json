@@ -1,0 +1,8 @@
+{
+  "domain": "dummy_climate",
+  "name": "Dummy Climate for Testing",
+  "codeowners": [],
+  "documentation": "https://github.com/home-assistant/core",
+  "requirements": [],
+  "version": "1.0.0"
+}

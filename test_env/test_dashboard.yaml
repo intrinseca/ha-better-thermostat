@@ -1,0 +1,43 @@
+title: Thermostat Test Dashboard
+views:
+  - title: Controls
+    path: controls
+    icon: mdi:home-thermometer
+    cards:
+      - type: grid
+        square: false
+        columns: 1
+        cards:
+          - type: thermostat
+            entity: climate.living_room
+            name: Better Thermostat (Virtual)
+
+          - type: thermostat
+            entity: climate.living_room_heater
+            name: Subsidiary Heater (Tado style)
+
+          - type: thermostat
+            entity: climate.living_room_ac
+            name: Subsidiary AC (Daikin style)
+
+      - type: entities
+        title: Environment Simulation
+        show_header_toggle: false
+        entities:
+          - entity: number.living_room_temperature_slider
+            name: Adjust Room Temperature
+          - entity: sensor.living_room_temperature
+            name: Current Room Temperature
+          - entity: switch.living_room_window
+            name: Window Control Switch
+          - entity: binary_sensor.living_room_window
+            name: Window State
+
+      - type: history-graph
+        title: Temperature History
+        hours_to_show: 1
+        entities:
+          - entity: sensor.living_room_temperature
+            name: Room Temperature
+          - entity: climate.living_room
+            name: Target Temperature

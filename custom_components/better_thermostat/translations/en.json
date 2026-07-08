@@ -1,0 +1,37 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configure Room Thermostat",
+        "description": "Create a virtual dual temperature thermostat for a room. Select an area for automatic discovery, or configure entities explicitly.",
+        "data": {
+          "name": "Thermostat Name",
+          "area": "Home Assistant Area",
+          "temp_sensor": "Temperature Sensor (Optional)",
+          "heating_thermostats": "Heating Thermostats (Optional)",
+          "cooling_thermostats": "Cooling Thermostats (Optional)",
+          "heat_cool_thermostats": "Heating/Cooling Thermostats (Optional)",
+          "windows": "Windows/Doors Binary Sensors (Optional)",
+          "hysteresis": "Hysteresis (°C or °F)"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configure Room Thermostat Options",
+        "description": "Adjust the configuration for this room's virtual thermostat.",
+        "data": {
+          "area": "Home Assistant Area",
+          "temp_sensor": "Temperature Sensor",
+          "heating_thermostats": "Heating Thermostats",
+          "cooling_thermostats": "Cooling Thermostats",
+          "heat_cool_thermostats": "Heating/Cooling Thermostats",
+          "windows": "Windows/Doors Binary Sensors",
+          "hysteresis": "Hysteresis (°C or °F)"
+        }
+      }
+    }
+  }
+}

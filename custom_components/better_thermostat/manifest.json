@@ -1,0 +1,10 @@
+{
+  "domain": "better_thermostat",
+  "name": "Better Thermostat (Virtual)",
+  "codeowners": ["@michaelallan"],
+  "config_flow": true,
+  "documentation": "https://github.com/michaelallan/better-thermostat",
+  "iot_class": "local_polling",
+  "version": "1.0.0",
+  "requirements": []
+}

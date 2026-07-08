@@ -1,0 +1,27 @@
+[project]
+name = "better-thermostat"
+version = "1.0.0"
+description = "A Home Assistant custom component for virtual dual setpoint thermostats"
+readme = "README.md"
+authors = [
+    { name = "Michael Allan", email = "michael@intrinseca.me.uk" }
+]
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-homeassistant-custom-component>=0.13.0",
+    "ruff>=0.3.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::UserWarning",
+]

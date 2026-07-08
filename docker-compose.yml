@@ -1,0 +1,27 @@
+services:
+  homeassistant:
+    build: .
+    image: better-thermostat-sandbox:latest
+    container_name: ha-sandbox
+    ports:
+      - "8124:8123"
+    develop:
+      watch:
+        # Automatically sync custom component changes and restart container
+        - action: sync+restart
+          path: ./custom_components
+          target: /config/custom_components
+          ignore:
+            - "**/__pycache__"
+            - "**/*.pyc"
+        # Sync configuration file changes
+        - action: sync
+          path: ./test_env/configuration.yaml
+          target: /config/configuration.yaml
+        # Sync Lovelace YAML dashboard changes
+        - action: sync
+          path: ./test_env/test_dashboard.yaml
+          target: /config/test_dashboard.yaml
+        # Rebuild the image if the Dockerfile changes
+        - action: rebuild
+          path: ./Dockerfile

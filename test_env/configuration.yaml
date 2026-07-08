@@ -1,0 +1,148 @@
+# Home Assistant core configuration
+default_config:
+
+# Configure logging
+logger:
+  default: info
+  logs:
+    custom_components.better_thermostat: debug
+
+# Enable frontend UI
+frontend:
+  extra_module_url: []
+
+# Enable Lovelace YAML Dashboard
+lovelace:
+  mode: storage
+  dashboards:
+    test-dashboard:
+      mode: yaml
+      title: Thermostat Test
+      icon: mdi:test-tube
+      show_in_sidebar: true
+      filename: test_dashboard.yaml
+
+# HTTP configuration for local development
+http:
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 127.0.0.1
+
+# Input variables to allow controlling states easily from the Lovelace UI
+input_number:
+  living_room_temperature:
+    name: Living Room Temperature Helper
+    initial: 20.0
+    min: 10
+    max: 35
+    step: 0.1
+    unit_of_measurement: "°C"
+  
+  heater_temperature:
+    name: Heater Local Temperature Helper
+    initial: 20.0
+    min: 10
+    max: 35
+    step: 0.1
+    unit_of_measurement: "°C"
+  
+  ac_temperature:
+    name: AC Local Temperature Helper
+    initial: 20.0
+    min: 10
+    max: 35
+    step: 0.1
+    unit_of_measurement: "°C"
+
+input_boolean:
+  window_state:
+    name: Window Open Helper
+    initial: false
+  
+  heater_state:
+    name: Heater Switch Helper
+    initial: false
+  
+  ac_state:
+    name: AC Switch Helper
+    initial: false
+
+# Template entities to simulate real sensors
+template:
+  - sensor:
+      - name: "Living Room Temperature"
+        state: "{{ states('input_number.living_room_temperature') }}"
+        device_class: temperature
+        unit_of_measurement: "°C"
+        unique_id: "living_room_temperature_sensor_uid"
+
+  - binary_sensor:
+      - name: "Living Room Window"
+        state: >
+          {% if is_state('input_boolean.window_state', 'on') %}
+            on
+          {% else %}
+            off
+          {% endif %}
+        device_class: window
+        unique_id: "living_room_window_uid"
+
+  - switch:
+      - name: "Living Room Window Control"
+        unique_id: "living_room_window_switch_uid"
+        state: "{{ is_state('input_boolean.window_state', 'on') }}"
+        turn_on:
+          action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.window_state
+        turn_off:
+          action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.window_state
+
+  - number:
+      - name: "Living Room Temperature Slider"
+        unique_id: "living_room_temperature_slider_uid"
+        state: "{{ states('input_number.living_room_temperature') | float(20.0) }}"
+        min: 10
+        max: 35
+        step: 0.1
+        unit_of_measurement: "°C"
+        set_value:
+          action: input_number.set_value
+          target:
+            entity_id: input_number.living_room_temperature
+          data:
+            value: "{{ value }}"
+
+# Mock heater and AC units using dummy_climate
+climate:
+  - platform: dummy_climate
+    name: Living Room Heater
+    unique_id: "living_room_heater_uid"
+    target_sensor: sensor.living_room_temperature
+    min_temp: 10
+    max_temp: 35
+    hvac_modes:
+      - "off"
+      - "heat"
+      - "heat_cool"
+
+  - platform: dummy_climate
+    name: Living Room AC
+    unique_id: "living_room_ac_uid"
+    target_sensor: sensor.living_room_temperature
+    min_temp: 10
+    max_temp: 35
+    hvac_modes:
+      - "off"
+      - "heat"
+      - "cool"
+      - "heat_cool"
+      - "dry"
+      - "fan_only"
+    fan_modes:
+      - "auto"
+      - "low"
+      - "medium"
+      - "high"
