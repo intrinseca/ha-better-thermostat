@@ -74,7 +74,6 @@ class BetterThermostatOptionsFlowHandler(config_entries.OptionsFlow):
 
     def __init__(self, config_entry):
         """Initialize options flow."""
-        self.config_entry = config_entry
 
     async def async_step_init(self, user_input=None):
         """Manage the options."""
@@ -83,47 +82,65 @@ class BetterThermostatOptionsFlowHandler(config_entries.OptionsFlow):
 
         current = {**self.config_entry.data, **self.config_entry.options}
 
-        data_schema = vol.Schema(
-            {
-                vol.Optional(
-                    CONF_AREA, default=current.get(CONF_AREA)
-                ): selector.AreaSelector(),
-                vol.Optional(
-                    CONF_TEMP_SENSOR, default=current.get(CONF_TEMP_SENSOR)
-                ): selector.EntitySelector(
-                    selector.EntitySelectorConfig(
-                        domain="sensor", device_class="temperature"
-                    )
-                ),
-                vol.Optional(
-                    CONF_HEATING_THERMOSTATS,
-                    default=current.get(CONF_HEATING_THERMOSTATS, []),
-                ): selector.EntitySelector(
-                    selector.EntitySelectorConfig(domain="climate", multiple=True)
-                ),
-                vol.Optional(
-                    CONF_COOLING_THERMOSTATS,
-                    default=current.get(CONF_COOLING_THERMOSTATS, []),
-                ): selector.EntitySelector(
-                    selector.EntitySelectorConfig(domain="climate", multiple=True)
-                ),
-                vol.Optional(
-                    CONF_HEAT_COOL_THERMOSTATS,
-                    default=current.get(CONF_HEAT_COOL_THERMOSTATS, []),
-                ): selector.EntitySelector(
-                    selector.EntitySelectorConfig(domain="climate", multiple=True)
-                ),
-                vol.Optional(
-                    CONF_WINDOWS,
-                    default=current.get(CONF_WINDOWS, []),
-                ): selector.EntitySelector(
-                    selector.EntitySelectorConfig(domain="binary_sensor", multiple=True)
-                ),
-                vol.Optional(
-                    CONF_HYSTERESIS,
-                    default=current.get(CONF_HYSTERESIS, DEFAULT_HYSTERESIS),
-                ): vol.Coerce(float),
-            }
+        schema_dict = {}
+
+        if current.get(CONF_AREA):
+            schema_dict[vol.Optional(CONF_AREA, default=current[CONF_AREA])] = selector.AreaSelector()
+        else:
+            schema_dict[vol.Optional(CONF_AREA)] = selector.AreaSelector()
+
+        if current.get(CONF_TEMP_SENSOR):
+            schema_dict[vol.Optional(CONF_TEMP_SENSOR, default=current[CONF_TEMP_SENSOR])] = selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="sensor", device_class="temperature")
+            )
+        else:
+            schema_dict[vol.Optional(CONF_TEMP_SENSOR)] = selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="sensor", device_class="temperature")
+            )
+
+        schema_dict[
+            vol.Optional(
+                CONF_HEATING_THERMOSTATS,
+                default=current.get(CONF_HEATING_THERMOSTATS, []),
+            )
+        ] = selector.EntitySelector(
+            selector.EntitySelectorConfig(domain="climate", multiple=True)
         )
+
+        schema_dict[
+            vol.Optional(
+                CONF_COOLING_THERMOSTATS,
+                default=current.get(CONF_COOLING_THERMOSTATS, []),
+            )
+        ] = selector.EntitySelector(
+            selector.EntitySelectorConfig(domain="climate", multiple=True)
+        )
+
+        schema_dict[
+            vol.Optional(
+                CONF_HEAT_COOL_THERMOSTATS,
+                default=current.get(CONF_HEAT_COOL_THERMOSTATS, []),
+            )
+        ] = selector.EntitySelector(
+            selector.EntitySelectorConfig(domain="climate", multiple=True)
+        )
+
+        schema_dict[
+            vol.Optional(
+                CONF_WINDOWS,
+                default=current.get(CONF_WINDOWS, []),
+            )
+        ] = selector.EntitySelector(
+            selector.EntitySelectorConfig(domain="binary_sensor", multiple=True)
+        )
+
+        schema_dict[
+            vol.Optional(
+                CONF_HYSTERESIS,
+                default=current.get(CONF_HYSTERESIS, DEFAULT_HYSTERESIS),
+            )
+        ] = vol.Coerce(float)
+
+        data_schema = vol.Schema(schema_dict)
 
         return self.async_show_form(step_id="init", data_schema=data_schema)
