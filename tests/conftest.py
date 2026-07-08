@@ -17,27 +17,50 @@ def auto_enable_custom_integrations(enable_custom_integrations):
 @pytest.fixture
 def mock_subsidiary_responses():
     """Fixture to intercept and simulate responses from mock subsidiary climate units."""
+
     @asynccontextmanager
     async def _mock(hass: HomeAssistant, v_thermostat: str):
         import homeassistant.core
+
         original_async_call = homeassistant.core.ServiceRegistry.async_call
 
-        async def mock_async_call(domain, service, service_data, blocking=False, context=None, limit=None, target=None):
+        async def mock_async_call(
+            domain,
+            service,
+            service_data,
+            blocking=False,
+            context=None,
+            limit=None,
+            target=None,
+        ):
             entity_ids = service_data.get("entity_id")
             if isinstance(entity_ids, str):
                 entity_ids = [entity_ids]
 
             # Check if this call targets the virtual thermostat itself
             targets_virtual = False
-            for ent_id in (entity_ids or []):
+            for ent_id in entity_ids or []:
                 if ent_id == v_thermostat:
                     targets_virtual = True
                     break
 
-            if targets_virtual or domain != "climate" or service not in ("set_hvac_mode", "set_temperature", "set_fan_mode"):
-                return await original_async_call(hass.services, domain, service, service_data, blocking, context, limit, target)
+            if (
+                targets_virtual
+                or domain != "climate"
+                or service not in ("set_hvac_mode", "set_temperature", "set_fan_mode")
+            ):
+                return await original_async_call(
+                    hass.services,
+                    domain,
+                    service,
+                    service_data,
+                    blocking,
+                    context,
+                    limit,
+                    target,
+                )
 
-            for ent_id in (entity_ids or []):
+            for ent_id in entity_ids or []:
                 state = hass.states.get(ent_id)
                 if state:
                     new_state = state.state
@@ -58,7 +81,9 @@ def mock_subsidiary_responses():
                     hass.bus.async_fire("state_changed", {"entity_id": ent_id})
             return
 
-        with patch("homeassistant.core.ServiceRegistry.async_call", side_effect=mock_async_call):
+        with patch(
+            "homeassistant.core.ServiceRegistry.async_call", side_effect=mock_async_call
+        ):
             yield
 
     return _mock

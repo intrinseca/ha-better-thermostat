@@ -85,17 +85,25 @@ class BetterThermostatOptionsFlowHandler(config_entries.OptionsFlow):
         schema_dict = {}
 
         if current.get(CONF_AREA):
-            schema_dict[vol.Optional(CONF_AREA, default=current[CONF_AREA])] = selector.AreaSelector()
+            schema_dict[vol.Optional(CONF_AREA, default=current[CONF_AREA])] = (
+                selector.AreaSelector()
+            )
         else:
             schema_dict[vol.Optional(CONF_AREA)] = selector.AreaSelector()
 
         if current.get(CONF_TEMP_SENSOR):
-            schema_dict[vol.Optional(CONF_TEMP_SENSOR, default=current[CONF_TEMP_SENSOR])] = selector.EntitySelector(
-                selector.EntitySelectorConfig(domain="sensor", device_class="temperature")
+            schema_dict[
+                vol.Optional(CONF_TEMP_SENSOR, default=current[CONF_TEMP_SENSOR])
+            ] = selector.EntitySelector(
+                selector.EntitySelectorConfig(
+                    domain="sensor", device_class="temperature"
+                )
             )
         else:
             schema_dict[vol.Optional(CONF_TEMP_SENSOR)] = selector.EntitySelector(
-                selector.EntitySelectorConfig(domain="sensor", device_class="temperature")
+                selector.EntitySelectorConfig(
+                    domain="sensor", device_class="temperature"
+                )
             )
 
         schema_dict[

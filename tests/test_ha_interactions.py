@@ -1,7 +1,6 @@
 """Tests for Better Thermostat (Virtual) Home Assistant core registry and state interactions."""
 
 from unittest.mock import patch
-import pytest
 
 from homeassistant.components.climate import (
     ATTR_HVAC_MODE,
@@ -9,7 +8,6 @@ from homeassistant.components.climate import (
 )
 from homeassistant.const import (
     ATTR_ENTITY_ID,
-    STATE_UNKNOWN,
 )
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import (
@@ -22,14 +20,15 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.better_thermostat.const import (
     DOMAIN,
     CONF_COOLING_THERMOSTATS,
-    CONF_TEMP_SENSOR,
     CONF_WINDOWS,
     CONF_HYSTERESIS,
     CONF_AREA,
 )
 
 
-async def test_restore_state_and_defaults(hass: HomeAssistant, mock_subsidiary_responses) -> None:
+async def test_restore_state_and_defaults(
+    hass: HomeAssistant, mock_subsidiary_responses
+) -> None:
     """Test restore state capability and fallbacks if no state is restored."""
     # Test with restored state
     entry_restored = MockConfigEntry(

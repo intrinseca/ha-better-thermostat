@@ -1,7 +1,6 @@
 """Tests for the Better Thermostat (Virtual) climate platform control logic."""
 
 from unittest.mock import patch
-import pytest
 
 from homeassistant.components.climate import (
     ATTR_HVAC_MODE,
@@ -187,7 +186,9 @@ async def test_climate_control_flow(hass: HomeAssistant) -> None:
     assert state.attributes.get("window_blocked") is False
 
 
-async def test_cooling_mode_and_fan_propagation(hass: HomeAssistant, mock_subsidiary_responses) -> None:
+async def test_cooling_mode_and_fan_propagation(
+    hass: HomeAssistant, mock_subsidiary_responses
+) -> None:
     """Test cooling hysteresis, action, calibration, and fan mode propagation."""
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -278,7 +279,9 @@ async def test_cooling_mode_and_fan_propagation(hass: HomeAssistant, mock_subsid
         assert sub_state.state == HVACMode.OFF
 
 
-async def test_heat_cool_mode_and_deadband(hass: HomeAssistant, mock_subsidiary_responses) -> None:
+async def test_heat_cool_mode_and_deadband(
+    hass: HomeAssistant, mock_subsidiary_responses
+) -> None:
     """Test dual setpoint heat_cool mode operations, hysteresis, and deadband midpoint logic."""
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -370,7 +373,9 @@ async def test_heat_cool_mode_and_deadband(hass: HomeAssistant, mock_subsidiary_
         assert state.attributes.get("hvac_action") == HVACAction.IDLE
 
 
-async def test_calibration_bounds_and_failures(hass: HomeAssistant, mock_subsidiary_responses) -> None:
+async def test_calibration_bounds_and_failures(
+    hass: HomeAssistant, mock_subsidiary_responses
+) -> None:
     """Test calibration failure states, hardware clamping limits, and threshold filtering."""
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -532,7 +537,9 @@ async def test_calibration_bounds_and_failures(hass: HomeAssistant, mock_subsidi
         assert len(calls) == 0
 
 
-async def test_multiple_windows_interlock(hass: HomeAssistant, mock_subsidiary_responses) -> None:
+async def test_multiple_windows_interlock(
+    hass: HomeAssistant, mock_subsidiary_responses
+) -> None:
     """Test interlock behavior when there are multiple windows and doors."""
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -561,12 +568,8 @@ async def test_multiple_windows_interlock(hass: HomeAssistant, mock_subsidiary_r
             "current_temperature": 19.0,
         },
     )
-    hass.states.async_set(
-        "binary_sensor.window_1", "off", {"device_class": "window"}
-    )
-    hass.states.async_set(
-        "binary_sensor.window_2", "off", {"device_class": "window"}
-    )
+    hass.states.async_set("binary_sensor.window_1", "off", {"device_class": "window"})
+    hass.states.async_set("binary_sensor.window_2", "off", {"device_class": "window"})
 
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
