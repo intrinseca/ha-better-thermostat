@@ -19,7 +19,7 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = [".", "test_env"]
 asyncio_mode = "auto"
 filterwarnings = [
     "ignore::DeprecationWarning",
